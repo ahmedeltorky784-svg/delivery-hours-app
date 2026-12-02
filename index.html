@@ -1030,5 +1030,191 @@
   }, true);
 })();
 </script>
+
+<script id="finalAppUnlockBridge">
+(function() {
+  const CREDS = {
+    "__admin__": "eltorky",
+    "D01": "sf",
+    "d02": "sh",
+    "d03": "yas",
+    "d04": "za",
+    "d05": "as",
+    "d06": "a3",
+    "d07": "1"
+  };
+  const STORE_KEY = "delivery_hours_records_v1";
+  const USER_KEY = "delivery_unlocked_user";
+  let audioPlayed = false;
+
+  function playOnce() {
+    if (audioPlayed) return;
+    audioPlayed = true;
+    try {
+      if (typeof triggerOnceOnValidLogin === "function") {
+        triggerOnceOnValidLogin();
+        return;
+      }
+      const media = document.querySelector("audio, video");
+      if (media && typeof media.play === "function") {
+        media.currentTime = 0;
+        media.play().catch(function(){});
+      }
+    } catch (_) {}
+  }
+
+  function loadRows() {
+    try {
+      const d = JSON.parse(localStorage.getItem(STORE_KEY) || "[]");
+      return Array.isArray(d) ? d : [];
+    } catch (_) {
+      return [];
+    }
+  }
+
+  function saveRows(rows) {
+    try {
+      localStorage.setItem(STORE_KEY, JSON.stringify(rows));
+    } catch (_) {}
+  }
+
+  function renderRows() {
+    const tbody = document.getElementById("shiftsTableBody");
+    const hrsEl = document.getElementById("totalHoursStat");
+    const cntEl = document.getElementById("totalShiftsStat");
+    const flt = document.getElementById("filterCourier");
+    if (!tbody || !hrsEl || !cntEl) return;
+
+    const mode = flt ? flt.value : "ALL";
+    const all = loadRows();
+    const list = mode === "ALL" ? all : all.filter(function(x){ return x.courier === mode; });
+    const total = list.reduce(function(s, x){ return s + (parseFloat(x.hours) || 0); }, 0);
+
+    hrsEl.textContent = total.toFixed(1);
+    cntEl.textContent = String(list.length);
+
+    if (!list.length) {
+      tbody.innerHTML = '<tr><td colspan="5" style="padding:14px;text-align:center;color:#7a4b58;">لا توجد سجلات بعد</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = list.map(function(r, idx) {
+      return '<tr style="border-bottom:1px solid #ead4da;">' +
+        '<td style="padding:9px;font-weight:700;">' + r.courier + '</td>' +
+        '<td style="padding:9px;">' + r.date + '</td>' +
+        '<td style="padding:9px;font-weight:800;color:#4a0e1e;">' + r.hours + '</td>' +
+        '<td style="padding:9px;">' + (r.notes || "—") + '</td>' +
+        '<td style="padding:9px;"><button type="button" data-del="' + idx + '" style="background:#fee2e2;color:#991b1b;border:none;border-radius:7px;padding:4px 9px;font-weight:700;cursor:pointer;">حذف</button></td>' +
+        '</tr>';
+    }).join("");
+  }
+
+  function openMainApp(user) {
+    try {
+      sessionStorage.setItem(USER_KEY, user);
+      localStorage.setItem(USER_KEY, user);
+    } catch (_) {}
+
+    document.querySelectorAll("#lockScreen, .lock-screen, #lockCard, .lock-card").forEach(function(el) {
+      el.classList.add("unlocked");
+      el.style.setProperty("display", "none", "important");
+      el.style.setProperty("visibility", "hidden", "important");
+      el.style.setProperty("pointer-events", "none", "important");
+    });
+
+    const app = document.getElementById("deliveryMainApp");
+    const badge = document.getElementById("activeSessionBadge");
+    const dateInp = document.getElementById("shiftDate");
+    if (badge) badge.textContent = "المستخدم النشط: " + user;
+    if (dateInp && !dateInp.value) dateInp.value = new Date().toISOString().slice(0, 10);
+    if (app) app.style.setProperty("display", "block", "important");
+    renderRows();
+    playOnce();
+  }
+
+  function checkAndOpen(ev) {
+    const sel = document.getElementById("userSelect");
+    const inp = document.getElementById("passInput");
+    if (!sel || !inp) return;
+    const u = (sel.value || "").trim();
+    const p = (inp.value || "").trim();
+    if (!CREDS[u] || p !== CREDS[u]) return;
+    if (ev && typeof ev.preventDefault === "function") ev.preventDefault();
+    if (ev && typeof ev.stopImmediatePropagation === "function") ev.stopImmediatePropagation();
+    openMainApp(u);
+  }
+
+  document.addEventListener("submit", checkAndOpen, true);
+  document.addEventListener("click", function(ev) {
+    if (ev.target && ev.target.closest("#lockSubmitBtn, .lock-btn")) {
+      checkAndOpen(ev);
+    }
+  }, true);
+
+  document.addEventListener("DOMContentLoaded", function() {
+    const form = document.getElementById("shiftEntryForm");
+    const flt = document.getElementById("filterCourier");
+    const tbody = document.getElementById("shiftsTableBody");
+    const lockBtn = document.getElementById("lockNowBtn");
+
+    if (form) {
+      form.addEventListener("submit", function(ev) {
+        ev.preventDefault();
+        const courier = (document.getElementById("shiftCourier").value || "D01").trim();
+        const date = (document.getElementById("shiftDate").value || "").trim();
+        const hours = parseFloat(document.getElementById("shiftHours").value || "0");
+        const notes = (document.getElementById("shiftNotes").value || "").trim();
+        if (!date || !(hours > 0)) return;
+        const rows = loadRows();
+        rows.unshift({ courier: courier, date: date, hours: hours, notes: notes });
+        saveRows(rows);
+        document.getElementById("shiftHours").value = "";
+        document.getElementById("shiftNotes").value = "";
+        renderRows();
+      });
+    }
+
+    if (flt) flt.addEventListener("change", renderRows);
+
+    if (tbody) {
+      tbody.addEventListener("click", function(ev) {
+        const b = ev.target.closest("[data-del]");
+        if (!b) return;
+        const idx = parseInt(b.getAttribute("data-del"), 10);
+        const rows = loadRows();
+        if (!isNaN(idx) && idx >= 0 && idx < rows.length) {
+          rows.splice(idx, 1);
+          saveRows(rows);
+          renderRows();
+        }
+      });
+    }
+
+    if (lockBtn) {
+      lockBtn.addEventListener("click", function() {
+        audioPlayed = false;
+        try {
+          sessionStorage.removeItem(USER_KEY);
+          localStorage.removeItem(USER_KEY);
+        } catch (_) {}
+        const app = document.getElementById("deliveryMainApp");
+        if (app) app.style.setProperty("display", "none", "important");
+        document.querySelectorAll("#lockScreen, .lock-screen, #lockCard, .lock-card").forEach(function(el) {
+          el.classList.remove("unlocked");
+          el.style.setProperty("display", "", "important");
+          el.style.setProperty("visibility", "visible", "important");
+          el.style.setProperty("pointer-events", "auto", "important");
+        });
+      });
+    }
+
+    const savedUser = sessionStorage.getItem(USER_KEY) || localStorage.getItem(USER_KEY);
+    if (savedUser && CREDS[savedUser]) {
+      openMainApp(savedUser);
+    }
+  });
+})();
+</script>
+
 </body>
 </html>
