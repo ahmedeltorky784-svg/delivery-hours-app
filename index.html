@@ -816,14 +816,14 @@
       }
     } catch (e) {}
   }
-    function playThankYouAudio(onDone) {
+      function playThankYouAudio(onDone) {
     let finished = false;
     const done = () => {
       if (finished) return;
       finished = true;
       if (typeof onDone === "function") onDone();
     };
-    const safetyTimer = setTimeout(done, 2500);
+    const safetyTimer = setTimeout(done, 4000);
     try {
       const el = document.getElementById("loginThankYouVideo") || document.getElementById("loginThankYouAudio");
       if (!el) {
@@ -844,7 +844,7 @@
           p.then(() => {}).catch(() => {
             if (!retried) {
               el.load();
-              setTimeout(() => tryPlay(true), 150);
+              setTimeout(() => tryPlay(true), 200);
             } else {
               clearTimeout(safetyTimer);
               done();
