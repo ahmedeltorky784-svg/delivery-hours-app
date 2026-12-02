@@ -720,45 +720,37 @@
   }
 
   document.addEventListener("submit", function(e) {
-      const form = e.target;
-      if (!form) return;
-      const sel = form.querySelector("#userSelect") || document.getElementById("userSelect");
-      const inp = form.querySelector("#passInput") || document.getElementById("passInput");
-      if (!sel || !inp) return;
-
-      const chosen = (sel.value || "").trim();
-      const entered = (inp.value || "").trim();
-      const expected = CREDENTIALS[chosen];
-      if (!expected) return;
-
-      if (entered !== expected) {
-        e.preventDefault();
-        e.stopImmediatePropagation();
-        stopMediaNow();
-        const screen = document.getElementById("lockScreen") || form.closest(".lock-screen");
-        if (screen) screen.classList.remove("unlocked");
-        alert("كلمة المرور غير صحيحة");
-        inp.focus();
-        return false;
-      }
-
-      e.preventDefault();
-      e.stopImmediatePropagation();
-      try {
-        sessionStorage.setItem("delivery_unlocked_user", chosen);
-        localStorage.setItem("delivery_unlocked_user", chosen);
-      } catch (_) {}
-
-      document.querySelectorAll("#lockScreen, .lock-screen, #lockCard, .lock-card").forEach((el) => {
-        el.classList.add("unlocked");
-        el.style.setProperty("display", "none", "important");
-        el.style.setProperty("visibility", "hidden", "important");
-        el.style.setProperty("pointer-events", "none", "important");
-      });
-
-      triggerOnceOnValidLogin();
-      return false;
-    }, true);
+  const form = e.target;
+  if (!form) return;
+  const sel = form.querySelector("#userSelect") || document.getElementById("userSelect");
+  const inp = form.querySelector("#passInput") || document.getElementById("passInput");
+  if (!sel || !inp) return;
+  const chosen = (sel.value || "").trim();
+  const entered = (inp.value || "").trim();
+  const expected = CREDENTIALS[chosen];
+  if (!expected) return;
+  if (entered !== expected) {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    stopMediaNow();
+    const screen = document.getElementById("lockScreen") || form.closest(".lock-screen");
+    if (screen) screen.classList.remove("unlocked");
+    alert("كلمة المرور غير صحيحة");
+    inp.focus();
+    return false;
+  }
+  try {
+    sessionStorage.setItem("delivery_unlocked_user", chosen);
+    localStorage.setItem("delivery_unlocked_user", chosen);
+  } catch (_) {}
+  document.querySelectorAll("#lockScreen, .lock-screen, #lockCard, .lock-card").forEach((el) => {
+    el.classList.add("unlocked");
+    el.style.setProperty("display", "none", "important");
+    el.style.setProperty("visibility", "hidden", "important");
+    el.style.setProperty("pointer-events", "none", "important");
+  });
+  triggerOnceOnValidLogin();
+}, true);
 })();
 </script>
 
