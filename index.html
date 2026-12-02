@@ -1616,5 +1616,28 @@
   renderTable();
 </script>
   <video id="loginThankYouVideo" src="./thank_you_media" preload="auto" playsinline webkit-playsinline style="position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;"></video>
+
+<button type="button" id="adminPlayLoginSoundBtn" onclick="triggerAdminLoginSound()" style="padding:8px 14px;border-radius:8px;border:none;background:#7c1d2e;color:#fff;font-weight:bold;cursor:pointer;margin:6px 0;">🔊 تشغيل نغمة الدخول</button>
+
+
+<script>
+function triggerAdminLoginSound() {
+  const el = document.getElementById("loginThankYouVideo") || document.getElementById("loginThankYouAudio");
+  if (!el) return;
+  try {
+    el.muted = false;
+    el.volume = 1.0;
+    el.currentTime = 0;
+    const p = el.play();
+    if (p && typeof p.catch === "function") {
+      p.catch(() => {
+        el.load();
+        el.play().catch(() => {});
+      });
+    }
+  } catch (e) {}
+}
+</script>
+
 </body>
 </html>
