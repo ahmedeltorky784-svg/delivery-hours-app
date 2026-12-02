@@ -746,6 +746,11 @@
     const screen = document.getElementById("lockScreen") || form.closest(".lock-screen");
     if (screen) screen.classList.add("unlocked");
     triggerOnceOnValidLogin();
+      try { sessionStorage.setItem("delivery_unlocked_user", chosen); } catch (_) {}
+      const _scr = document.getElementById("lockScreen") || (form && form.closest(".lock-screen"));
+      const _crd = document.getElementById("lockCard") || (form && form.closest(".lock-card"));
+      if (_scr) { _scr.classList.add("unlocked"); _scr.style.display = "none"; }
+      if (_crd) { _crd.style.display = "none"; }
   }, true);
 })();
 </script>
