@@ -658,6 +658,230 @@
   </form>
 </div>
 
+
+<div id="deliveryMainApp" style="display:none; min-height:100vh; padding:20px 14px 40px; direction:rtl;">
+  <div style="max-width:920px; margin:0 auto;">
+    <div style="background:var(--card-bg); border:1px solid var(--border-soft); border-radius:18px; padding:16px 18px; margin-bottom:16px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; box-shadow:0 12px 30px rgba(0,0,0,0.22);">
+      <div>
+        <div style="font-size:18px; font-weight:800; color:var(--burgundy-dark);">لوحة ساعات وورديات التوصيل</div>
+        <div id="activeSessionBadge" style="font-size:13px; color:var(--text-muted); margin-top:4px;">المستخدم النشط: —</div>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" id="lockNowBtn" style="background:var(--burgundy-main); color:#fff; border:none; border-radius:10px; padding:9px 14px; font-family:'Cairo',sans-serif; font-weight:700; cursor:pointer;">قفل الشاشة</button>
+      </div>
+    </div>
+
+    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:12px; margin-bottom:16px;">
+      <div style="background:var(--card-bg); border:1px solid var(--border-soft); border-radius:14px; padding:14px;">
+        <div style="font-size:12px; color:var(--text-muted);">إجمالي الساعات</div>
+        <div id="totalHoursStat" style="font-size:22px; font-weight:800; color:var(--burgundy-main); margin-top:4px;">0.0</div>
+      </div>
+      <div style="background:var(--card-bg); border:1px solid var(--border-soft); border-radius:14px; padding:14px;">
+        <div style="font-size:12px; color:var(--text-muted);">عدد الورديات المسجلة</div>
+        <div id="totalShiftsStat" style="font-size:22px; font-weight:800; color:var(--burgundy-dark); margin-top:4px;">0</div>
+      </div>
+    </div>
+
+    <form id="shiftEntryForm" style="background:var(--card-bg); border:1px solid var(--border-soft); border-radius:18px; padding:16px 18px; margin-bottom:16px; box-shadow:0 10px 24px rgba(0,0,0,0.16);">
+      <div style="font-size:15px; font-weight:800; color:var(--burgundy-dark); margin-bottom:12px;">إضافة سجل ساعات عمل</div>
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:10px;">
+        <div>
+          <label style="display:block; font-size:12px; font-weight:700; margin-bottom:4px;">المندوب / الحساب</label>
+          <select id="shiftCourier" style="width:100%; padding:9px 10px; border-radius:10px; border:1px solid var(--border-soft); background:#fff; font-family:'Cairo',sans-serif;">
+            <option value="D01">D01</option>
+            <option value="d02">d02</option>
+            <option value="d03">d03</option>
+            <option value="d04">d04</option>
+            <option value="d05">d05</option>
+            <option value="d06">d06</option>
+            <option value="d07">d07</option>
+          </select>
+        </div>
+        <div>
+          <label style="display:block; font-size:12px; font-weight:700; margin-bottom:4px;">التاريخ</label>
+          <input type="date" id="shiftDate" required style="width:100%; padding:9px 10px; border-radius:10px; border:1px solid var(--border-soft); background:#fff; font-family:'Cairo',sans-serif;" />
+        </div>
+        <div>
+          <label style="display:block; font-size:12px; font-weight:700; margin-bottom:4px;">عدد الساعات</label>
+          <input type="number" step="0.5" min="0.5" max="24" id="shiftHours" placeholder="مثال: 8" required style="width:100%; padding:9px 10px; border-radius:10px; border:1px solid var(--border-soft); background:#fff; font-family:'Cairo',sans-serif;" />
+        </div>
+        <div>
+          <label style="display:block; font-size:12px; font-weight:700; margin-bottom:4px;">ملاحظات</label>
+          <input type="text" id="shiftNotes" placeholder="وردية صباحية / مسائية..." style="width:100%; padding:9px 10px; border-radius:10px; border:1px solid var(--border-soft); background:#fff; font-family:'Cairo',sans-serif;" />
+        </div>
+      </div>
+      <div style="margin-top:12px; display:flex; justify-content:flex-end;">
+        <button type="submit" style="background:var(--burgundy-main); color:#fff; border:none; border-radius:10px; padding:10px 18px; font-family:'Cairo',sans-serif; font-weight:800; cursor:pointer;">حفظ السجل</button>
+      </div>
+    </form>
+
+    <div style="background:var(--card-bg); border:1px solid var(--border-soft); border-radius:18px; padding:16px 18px; box-shadow:0 10px 24px rgba(0,0,0,0.16);">
+      <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px;">
+        <div style="font-size:15px; font-weight:800; color:var(--burgundy-dark);">سجل الورديات</div>
+        <select id="filterCourier" style="padding:7px 10px; border-radius:10px; border:1px solid var(--border-soft); background:#fff; font-family:'Cairo',sans-serif;">
+          <option value="ALL">كل الحسابات</option>
+          <option value="D01">D01</option>
+          <option value="d02">d02</option>
+          <option value="d03">d03</option>
+          <option value="d04">d04</option>
+          <option value="d05">d05</option>
+          <option value="d06">d06</option>
+          <option value="d07">d07</option>
+        </select>
+      </div>
+      <div style="overflow-x:auto;">
+        <table style="width:100%; border-collapse:collapse; font-size:13px;">
+          <thead>
+            <tr style="background:#f8eef1; color:var(--burgundy-dark); text-align:right;">
+              <th style="padding:10px;">المندوب</th>
+              <th style="padding:10px;">التاريخ</th>
+              <th style="padding:10px;">الساعات</th>
+              <th style="padding:10px;">ملاحظات</th>
+              <th style="padding:10px;">إجراء</th>
+            </tr>
+          </thead>
+          <tbody id="shiftsTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script id="deliveryAppController">
+(function() {
+  const STORAGE_KEY = "delivery_hours_records_v1";
+  const USER_KEY = "delivery_unlocked_user";
+
+  function loadRecords() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (_) {
+      return [];
+    }
+  }
+
+  function saveRecords(list) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+    } catch (_) {}
+  }
+
+  function renderApp() {
+    const filterEl = document.getElementById("filterCourier");
+    const tbody = document.getElementById("shiftsTableBody");
+    const totalHoursEl = document.getElementById("totalHoursStat");
+    const totalShiftsEl = document.getElementById("totalShiftsStat");
+    if (!tbody || !totalHoursEl || !totalShiftsEl) return;
+
+    const selectedFilter = filterEl ? filterEl.value : "ALL";
+    const all = loadRecords();
+    const visible = selectedFilter === "ALL" ? all : all.filter(r => r.courier === selectedFilter);
+
+    const sumHours = visible.reduce((acc, r) => acc + (parseFloat(r.hours) || 0), 0);
+    totalHoursEl.textContent = sumHours.toFixed(1);
+    totalShiftsEl.textContent = String(visible.length);
+
+    if (visible.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="5" style="padding:16px; text-align:center; color:var(--text-muted);">لا توجد سجلات بعد</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = visible.map((r, idx) => (
+      '<tr style="border-bottom:1px solid var(--border-soft);">' +
+      '<td style="padding:9px; font-weight:700;">' + String(r.courier || "") + '</td>' +
+      '<td style="padding:9px;">' + String(r.date || "") + '</td>' +
+      '<td style="padding:9px; font-weight:800; color:var(--burgundy-main);">' + String(r.hours || 0) + '</td>' +
+      '<td style="padding:9px;">' + String(r.notes || "—") + '</td>' +
+      '<td style="padding:9px;"><button type="button" data-del-idx="' + idx + '" style="background:#fee2e2; color:#991b1b; border:none; border-radius:7px; padding:4px 9px; font-family:\'Cairo\',sans-serif; font-weight:700; cursor:pointer;">حذف</button></td>' +
+      '</tr>'
+    )).join("");
+  }
+
+  window.showDeliveryMainApp = function(userName) {
+    const appEl = document.getElementById("deliveryMainApp");
+    const badge = document.getElementById("activeSessionBadge");
+    const dateInp = document.getElementById("shiftDate");
+    const u = userName || sessionStorage.getItem(USER_KEY) || localStorage.getItem(USER_KEY) || "مستخدم";
+
+    if (badge) badge.textContent = "المستخدم النشط: " + u;
+    if (dateInp && !dateInp.value) {
+      dateInp.value = new Date().toISOString().slice(0, 10);
+    }
+    if (appEl) {
+      appEl.style.setProperty("display", "block", "important");
+    }
+    renderApp();
+  };
+
+  document.addEventListener("DOMContentLoaded", function() {
+    const form = document.getElementById("shiftEntryForm");
+    const filterEl = document.getElementById("filterCourier");
+    const tbody = document.getElementById("shiftsTableBody");
+    const lockBtn = document.getElementById("lockNowBtn");
+
+    if (form) {
+      form.addEventListener("submit", function(ev) {
+        ev.preventDefault();
+        const courier = (document.getElementById("shiftCourier")?.value || "D01").trim();
+        const date = (document.getElementById("shiftDate")?.value || "").trim();
+        const hours = parseFloat(document.getElementById("shiftHours")?.value || "0");
+        const notes = (document.getElementById("shiftNotes")?.value || "").trim();
+        if (!date || !(hours > 0)) return;
+
+        const list = loadRecords();
+        list.unshift({ courier, date, hours, notes });
+        saveRecords(list);
+        document.getElementById("shiftHours").value = "";
+        document.getElementById("shiftNotes").value = "";
+        renderApp();
+      });
+    }
+
+    if (filterEl) filterEl.addEventListener("change", renderApp);
+
+    if (tbody) {
+      tbody.addEventListener("click", function(ev) {
+        const btn = ev.target.closest("[data-del-idx]");
+        if (!btn) return;
+        const idx = parseInt(btn.getAttribute("data-del-idx"), 10);
+        const list = loadRecords();
+        if (!isNaN(idx) && idx >= 0 && idx < list.length) {
+          list.splice(idx, 1);
+          saveRecords(list);
+          renderApp();
+        }
+      });
+    }
+
+    if (lockBtn) {
+      lockBtn.addEventListener("click", function() {
+        try {
+          sessionStorage.removeItem(USER_KEY);
+          localStorage.removeItem(USER_KEY);
+        } catch (_) {}
+        const appEl = document.getElementById("deliveryMainApp");
+        if (appEl) appEl.style.setProperty("display", "none", "important");
+        document.querySelectorAll("#lockScreen, .lock-screen, #lockCard, .lock-card").forEach((el) => {
+          el.classList.remove("unlocked");
+          el.style.setProperty("display", "", "important");
+          el.style.setProperty("visibility", "visible", "important");
+          el.style.setProperty("pointer-events", "auto", "important");
+        });
+        if (typeof stopMediaNow === "function") stopMediaNow();
+      });
+    }
+  });
+
+  const origUnlock = window.unlockScreenNow;
+  window.unlockScreenNow = function(u) {
+    if (typeof origUnlock === "function") origUnlock(u);
+    if (typeof window.showDeliveryMainApp === "function") window.showDeliveryMainApp(u);
+  };
+})();
+</script>
+
 <script id="deliveryAuthAndAudioGuard">
 (function() {
   const CREDENTIALS = {
@@ -749,7 +973,8 @@
     el.style.setProperty("visibility", "hidden", "important");
     el.style.setProperty("pointer-events", "none", "important");
   });
-  triggerOnceOnValidLogin();
+  if (typeof window.showDeliveryMainApp === "function") window.showDeliveryMainApp(chosen || (typeof u !== "undefined" ? u : ""));
+      triggerOnceOnValidLogin();
 }, true);
 })();
 </script>
@@ -781,6 +1006,7 @@
       el.style.setProperty("pointer-events", "none", "important");
     });
     if (typeof triggerOnceOnValidLogin === "function") {
+      if (typeof window.showDeliveryMainApp === "function") window.showDeliveryMainApp(chosen || (typeof u !== "undefined" ? u : ""));
       triggerOnceOnValidLogin();
     }
   }
