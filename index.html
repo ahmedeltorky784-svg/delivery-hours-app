@@ -639,39 +639,24 @@
     <h2>تسجيل دخول الديلفري</h2>
     <p>اختر الاسم وأدخل كلمة المرور</p>
     <select class="lock-input" id="userSelect" aria-label="اختيار الاسم">
-      <option value="">-- اختر الاسم أو الأدمن --</option>
-      <option value="__admin__">الأدمن المسؤول</option>
-    
-  <option value="D01">D01 — سيد فروح</option>
-  <option value="d02">d02 — سيد حبيب</option>
-  <option value="d03">d03 — ياسين انيس</option>
-  <option value="d04">d04 — زياد الشافعي</option>
-  <option value="d05">d05 — أحمد عشري</option>
-  <option value="d06">d06 — أحمد عامر</option>
-  <option value="d07">d07 — لؤي الصاوي</option>
-</select>
+        <option value="">-- اختر الاسم أو الأدمن --</option>
+        <option value="__admin__">الأدمن المسؤول</option>
+        <option value="D01">D01 — سيد فروح</option>
+        <option value="d02">d02 — سيد حبيب</option>
+        <option value="d03">d03 — ياسين انيس</option>
+        <option value="d04">d04 — زياد الشافعي</option>
+        <option value="d05">d05 — أحمد عشري</option>
+        <option value="d06">d06 — أحمد عامر</option>
+        <option value="d07">d07 — لؤي الصاوي</option>
+      </select>
     <div class="pass-wrap">
       <input type="password" class="lock-input" id="passInput" placeholder="كلمة المرور" autocomplete="off" />
-<button type="button" id="togglePassBtn" class="toggle-pass-btn" style="margin-top:6px;padding:6px 12px;border-radius:8px;border:1px solid #ccc;background:#f5f5f5;color:#222;font-weight:700;font-size:12px;cursor:pointer;">إظهار</button>
-      
-
-
-
-
-
-<script>
-document.addEventListener("click", function(e) {
-  var btn = e.target && e.target.closest ? e.target.closest("button, a") : null;
-  if (!btn) return;
-  var txt = (btn.textContent || "").trim();
-  if (/تسجيل الخروج|خروج|logout/i.test(txt)) {
-    window.__loginSoundDoneThisSession = false;
-    try { sessionStorage.removeItem("deliv_login_sound_done"); } catch (_) {}
-    var el = document.getElementById("loginThankYouVideo") || document.getElementById("loginThankYouAudio");
-    if (el) { try { el.pause(); el.currentTime = 0; } catch (_) {} }
-  }
-});
-</script>
+      <button type="button" class="toggle-pass-btn" id="togglePassBtn">إظهار</button>
+    </div>
+    <button type="submit" class="lock-btn" id="lockSubmitBtn">دخول</button>
+    <div class="lock-err" id="lockErr"></div>
+  </form>
+</div>
 
 
 <script id="deliveryAuthAndAudioGuard">
