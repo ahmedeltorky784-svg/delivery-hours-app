@@ -1039,8 +1039,7 @@
         passInput.type = "password";
         togglePassBtn.textContent = "إظهار";
         lockErr.textContent = "";
-        playThankYouAudio();
-        applyLockState();
+        playThankYouAudio(applyLockState);
         updateHeaderBadge();
         renderTable();
       } else {
