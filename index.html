@@ -681,30 +681,6 @@ function triggerAdminLoginSound() {
 </div>
 
 
-<style id="hideManualLoginSoundBtn">
-  button:has(*), a:has(*) { }
-</style>
-<script>
-(function() {
-  function hideSoundBtn() {
-    document.querySelectorAll("button, a, div").forEach(function(el) {
-      if (el.id === "whatsappSupportBox") return;
-      var txt = (el.textContent || "").trim();
-      if (txt === "تشغيل نغمة الدخول" || txt === "🔊 تشغيل نغمة الدخول") {
-        if (el.tagName === "BUTTON" || el.tagName === "A" || el.children.length === 0) {
-          el.style.setProperty("display", "none", "important");
-        }
-      }
-    });
-  }
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", hideSoundBtn);
-  } else {
-    hideSoundBtn();
-  }
-  setTimeout(hideSoundBtn, 300);
-})();
-</script>
 
 
 <script>
