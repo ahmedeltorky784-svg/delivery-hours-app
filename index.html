@@ -756,32 +756,53 @@
 </script>
 
 
+
+
 <script id="forceUnlockGuard">
 (function() {
-  function unlockNow() {
-    var sel = document.getElementById("userSelect");
-    var inp = document.getElementById("passInput");
-    if (!sel || !inp || typeof CREDENTIALS === "undefined") return;
-    var u = (sel.value || "").trim();
-    var p = (inp.value || "").trim();
-    if (CREDENTIALS[u] && CREDENTIALS[u] === p) {
-      try { sessionStorage.setItem("delivery_unlocked_user", u); } catch (_) {}
-      document.querySelectorAll("#lockScreen, .lock-screen, #lockCard, .lock-card").forEach(function(el) {
-        el.classList.add("unlocked");
-        el.style.setProperty("display", "none", "important");
-      });
-      if (typeof triggerOnceOnValidLogin === "function") {
-        triggerOnceOnValidLogin();
-      }
+  var CREDS = {
+    "eltorky": "__admin__",
+    "D01": "d01", "d01": "d01",
+    "D02": "d02", "d02": "d02",
+    "D03": "d03", "d03": "d03",
+    "D04": "d04", "d04": "d04",
+    "D05": "d05", "d05": "d05",
+    "D06": "d06", "d06": "d06",
+    "D07": "d07", "d07": "d07"
+  };
+  function applyUnlock(u) {
+    try { sessionStorage.setItem("delivery_unlocked_user", u); } catch (_) {}
+    try { localStorage.setItem("delivery_unlocked_user", u); } catch (_) {}
+    document.querySelectorAll("#lockScreen, .lock-screen, #lockCard, .lock-card").forEach(function(el) {
+      el.classList.add("unlocked");
+      el.style.setProperty("display", "none", "important");
+      el.style.setProperty("visibility", "hidden", "important");
+      el.style.setProperty("pointer-events", "none", "important");
+    });
+    if (typeof triggerOnceOnValidLogin === "function") {
+      triggerOnceOnValidLogin();
     }
   }
+  function checkAndUnlock(ev) {
+    var sel = document.getElementById("userSelect");
+    var inp = document.getElementById("passInput");
+    if (!sel || !inp) return;
+    var u = (sel.value || "").trim();
+    var p = (inp.value || "").trim();
+    var expected = CREDS[u] || (typeof CREDENTIALS !== "undefined" && CREDENTIALS[u]);
+    if (expected && p === expected) {
+      if (ev && typeof ev.preventDefault === "function") ev.preventDefault();
+      applyUnlock(u);
+      setTimeout(function() { applyUnlock(u); }, 50);
+    }
+  }
+  document.addEventListener("submit", checkAndUnlock, true);
   document.addEventListener("click", function(ev) {
     if (ev.target && ev.target.closest("#lockSubmitBtn, .lock-btn")) {
-      setTimeout(unlockNow, 30);
+      checkAndUnlock(ev);
     }
   }, true);
 })();
 </script>
-
 </body>
 </html>
