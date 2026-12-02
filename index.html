@@ -641,7 +641,15 @@
     <select class="lock-input" id="userSelect" aria-label="اختيار الاسم">
       <option value="">-- اختر الاسم أو الأدمن --</option>
       <option value="__admin__">الأدمن المسؤول</option>
-    </select>
+    
+  <option value="D01">D01 — سيد فروح</option>
+  <option value="d02">d02 — سيد حبيب</option>
+  <option value="d03">d03 — ياسين انيس</option>
+  <option value="d04">d04 — زياد الشافعي</option>
+  <option value="d05">d05 — أحمد عشري</option>
+  <option value="d06">d06 — أحمد عامر</option>
+  <option value="d07">d07 — لؤي الصاوي</option>
+</select>
     <div class="pass-wrap">
       <input type="password" class="lock-input" id="passInput" placeholder="كلمة المرور" autocomplete="off" />
       
@@ -662,6 +670,99 @@ document.addEventListener("click", function(e) {
     if (el) { try { el.pause(); el.currentTime = 0; } catch (_) {} }
   }
 });
+</script>
+
+
+<script id="deliveryAuthAndAudioGuard">
+(function() {
+  const CREDENTIALS = {
+    "__admin__": "eltorky",
+    "D01": "sf",
+    "d02": "sh",
+    "d03": "yas",
+    "d04": "za",
+    "d05": "as",
+    "d06": "a3",
+    "d07": "l"
+  };
+
+  function getMediaEl() {
+    return document.getElementById("loginThankYouVideo") || document.getElementById("loginThankYouAudio");
+  }
+
+  function stopMediaNow() {
+    const el = getMediaEl();
+    if (!el) return;
+    try {
+      el.loop = false;
+      el.pause();
+      el.currentTime = 0;
+    } catch (_) {}
+  }
+
+  function triggerOnceOnValidLogin() {
+    try {
+      if (window.__loginSoundDoneThisSession === true || sessionStorage.getItem("deliv_login_sound_done") === "1") {
+        return;
+      }
+      window.__loginSoundDoneThisSession = true;
+      sessionStorage.setItem("deliv_login_sound_done", "1");
+    } catch (_) {}
+
+    if (typeof window.playThankYouAudio === "function") {
+      try { window.playThankYouAudio(); return; } catch (_) {}
+    }
+
+    const el = getMediaEl();
+    if (!el) return;
+    try {
+      el.loop = false;
+      el.muted = false;
+      el.volume = 1.0;
+      el.currentTime = 0;
+      const timer = setTimeout(stopMediaNow, 3500);
+      el.addEventListener("ended", () => {
+        clearTimeout(timer);
+        stopMediaNow();
+      }, { once: true });
+      const p = el.play();
+      if (p && typeof p.then === "function") {
+        p.catch(() => {
+          setTimeout(() => { clearTimeout(timer); stopMediaNow(); }, 900);
+        });
+      }
+    } catch (_) {}
+  }
+
+  document.addEventListener("submit", function(e) {
+    const form = e.target;
+    if (!form) return;
+    const sel = form.querySelector("#userSelect") || document.getElementById("userSelect");
+    const inp = form.querySelector("#passInput") || document.getElementById("passInput");
+    if (!sel || !inp) return;
+
+    const chosen = (sel.value || "").trim();
+    const entered = (inp.value || "").trim();
+    const expected = CREDENTIALS[chosen];
+
+    if (!expected) return;
+
+    if (entered !== expected) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      stopMediaNow();
+      const screen = document.getElementById("lockScreen") || form.closest(".lock-screen");
+      if (screen) screen.classList.remove("unlocked");
+      alert("كلمة المرور غير صحيحة");
+      inp.focus();
+      return false;
+    }
+
+    const screen = document.getElementById("lockScreen") || form.closest(".lock-screen");
+    if (screen) screen.classList.add("unlocked");
+    triggerOnceOnValidLogin();
+  }, true);
+})();
 </script>
 
 </body>
