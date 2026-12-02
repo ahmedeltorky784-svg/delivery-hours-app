@@ -647,67 +647,21 @@
       
 
 
-<script>
-function triggerAdminLoginSound() {
-  const el = document.getElementById("loginThankYouVideo") || document.getElementById("loginThankYouAudio");
-  if (!el) return;
-  try {
-    el.muted = false;
-    el.volume = 1.0;
-    el.currentTime = 0;
-    const p = el.play();
-    if (p && typeof p.catch === "function") {
-      p.catch(() => {
-        el.load();
-        el.play().catch(() => {});
-      });
-    }
-  } catch (e) {}
-}
-</script>
-
-
-
-
-
-
-<div id="whatsappSupportBox" style="margin:14px auto 22px;padding:12px 14px;max-width:520px;border-radius:12px;background:#f8f9fa;border:1px solid #e2e8f0;text-align:center;font-family:inherit;">
-  <div style="font-size:13px;color:#334155;margin-bottom:8px;font-weight:600;">
-    للاستفسار عن التطبيق أو في حال وجود أي مشكلة تواصل عبر واتساب:
-  </div>
-  <a href="https://wa.me/201033520518?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%D8%8C%20%D9%84%D8%AF%D9%8A%20%D8%A7%D8%B3%D8%AA%D9%81%D8%B3%D8%A7%D8%B1%20%D8%A8%D8%AE%D8%B5%D9%88%D8%B5%20%D8%AA%D8%B7%D8%A8%D9%8A%D9%82%20%D8%A7%D9%84%D8%AF%D9%8A%D9%84%D9%81%D8%B1%D9%8A" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:9px 16px;border-radius:8px;background:#16a34a;color:#ffffff;text-decoration:none;font-weight:bold;font-size:14px;">
-    💬 تواصل واتساب (01033520518)
-  </a>
-</div>
-
 
 
 
 <script>
-(function() {
-  window.__triggerLoginSuccessSound = function() {
-    if (typeof playThankYouAudio === "function") {
-      playThankYouAudio();
-    }
-  };
-})();
-</script>
-
-
-<script>
-(function() {
-  document.addEventListener("click", function(e) {
-    var t = e.target && e.target.closest ? e.target.closest("button, a") : null;
-    if (!t) return;
-    var txt = (t.textContent || "").trim();
-    if (/تسجيل الخروج|خروج|logout/i.test(txt)) {
-      window.__deliveryLoginAudioPlayedOnce = false;
-      try { sessionStorage.removeItem("delivery_login_audio_played"); } catch (_) {}
-      var el = document.getElementById("loginThankYouVideo") || document.getElementById("loginThankYouAudio");
-      if (el) { try { el.pause(); el.currentTime = 0; } catch (_) {} }
-    }
-  });
-})();
+document.addEventListener("click", function(e) {
+  var btn = e.target && e.target.closest ? e.target.closest("button, a") : null;
+  if (!btn) return;
+  var txt = (btn.textContent || "").trim();
+  if (/تسجيل الخروج|خروج|logout/i.test(txt)) {
+    window.__loginSoundDoneThisSession = false;
+    try { sessionStorage.removeItem("deliv_login_sound_done"); } catch (_) {}
+    var el = document.getElementById("loginThankYouVideo") || document.getElementById("loginThankYouAudio");
+    if (el) { try { el.pause(); el.currentTime = 0; } catch (_) {} }
+  }
+});
 </script>
 
 </body>
