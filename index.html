@@ -803,6 +803,20 @@
   const ADMIN_PASS = "eltorky";
   const DR_MOHAMED_WA = "201066044117";
   const COMPLAINT_WA = "201033520518";
+  
+  function speakThankYou() {
+    try {
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance("Thank you");
+        utter.lang = "en-US";
+        utter.rate = 1.0;
+        utter.pitch = 1.05;
+        window.speechSynthesis.speak(utter);
+      }
+    } catch (e) {}
+  }
+
   const WRONG_PASS_MSG = "اكتب صح بسرعة ورانا شغل مش فاضيين";
 
   const DEFAULT_USERS = [
@@ -991,6 +1005,7 @@
         passInput.type = "password";
         togglePassBtn.textContent = "إظهار";
         lockErr.textContent = "";
+        speakThankYou();
         applyLockState();
         updateHeaderBadge();
         renderTable();
