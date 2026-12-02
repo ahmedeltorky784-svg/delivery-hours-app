@@ -693,5 +693,22 @@ function triggerAdminLoginSound() {
 })();
 </script>
 
+
+<script>
+(function() {
+  document.addEventListener("click", function(e) {
+    var t = e.target && e.target.closest ? e.target.closest("button, a") : null;
+    if (!t) return;
+    var txt = (t.textContent || "").trim();
+    if (/تسجيل الخروج|خروج|logout/i.test(txt)) {
+      window.__deliveryLoginAudioPlayedOnce = false;
+      try { sessionStorage.removeItem("delivery_login_audio_played"); } catch (_) {}
+      var el = document.getElementById("loginThankYouVideo") || document.getElementById("loginThankYouAudio");
+      if (el) { try { el.pause(); el.currentTime = 0; } catch (_) {} }
+    }
+  });
+})();
+</script>
+
 </body>
 </html>
