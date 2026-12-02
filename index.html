@@ -816,14 +816,33 @@
       }
     } catch (e) {}
   }
-      function playThankYouAudio(onDone) {
+        function unlockAndPlayThankYou(el) {
+    if (!el) return null;
+    try {
+      el.muted = false;
+      el.volume = 1.0;
+      el.currentTime = 0;
+      const p = el.play();
+      if (p && typeof p.catch === "function") {
+        p.catch(() => {
+          el.load();
+          el.play().catch(() => {});
+        });
+      }
+      return p;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function playThankYouAudio(onDone) {
     let finished = false;
     const done = () => {
       if (finished) return;
       finished = true;
       if (typeof onDone === "function") onDone();
     };
-    const safetyTimer = setTimeout(done, 4000);
+    const safetyTimer = setTimeout(done, 2500);
     try {
       const el = document.getElementById("loginThankYouVideo") || document.getElementById("loginThankYouAudio");
       if (!el) {
@@ -831,28 +850,21 @@
         done();
         return;
       }
-      el.muted = false;
-      el.volume = 1.0;
-      el.currentTime = 0;
       el.onended = () => {
         clearTimeout(safetyTimer);
         done();
       };
-      const tryPlay = (retried) => {
-        const p = el.play();
-        if (p && typeof p.then === "function") {
-          p.then(() => {}).catch(() => {
-            if (!retried) {
-              el.load();
-              setTimeout(() => tryPlay(true), 200);
-            } else {
+      const p = unlockAndPlayThankYou(el);
+      if (p && typeof p.then === "function") {
+        p.then(() => {}).catch(() => {
+          setTimeout(() => {
+            if (!finished) {
               clearTimeout(safetyTimer);
               done();
             }
-          });
-        }
-      };
-      tryPlay(false);
+          }, 900);
+        });
+      }
     } catch (e) {
       clearTimeout(safetyTimer);
       done();
@@ -1637,6 +1649,27 @@ function triggerAdminLoginSound() {
     }
   } catch (e) {}
 }
+</script>
+
+
+<script>
+document.addEventListener("pointerdown", function(ev) {
+  const target = ev.target;
+  if (!target) return;
+  const isLoginAction = target.closest("button, [role='button'], input[type='submit'], #loginBtn, .login-btn");
+  if (!isLoginAction) return;
+  const el = document.getElementById("loginThankYouVideo") || document.getElementById("loginThankYouAudio");
+  if (!el) return;
+  try {
+    el.muted = false;
+    el.volume = 1.0;
+    el.currentTime = 0;
+    const p = el.play();
+    if (p && typeof p.catch === "function") {
+      p.catch(() => {});
+    }
+  } catch (e) {}
+}, true);
 </script>
 
 </body>
