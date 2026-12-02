@@ -759,19 +759,20 @@
 
 
 
+
 <script id="forceUnlockGuard">
 (function() {
   var CREDS = {
-    "eltorky": "__admin__",
-    "D01": "d01", "d01": "d01",
-    "D02": "d02", "d02": "d02",
-    "D03": "d03", "d03": "d03",
-    "D04": "d04", "d04": "d04",
-    "D05": "d05", "d05": "d05",
-    "D06": "d06", "d06": "d06",
-    "D07": "d07", "d07": "d07"
+    "__admin__": "eltorky",
+    "D01": "sf",
+    "d02": "sh",
+    "d03": "yas",
+    "d04": "za",
+    "d05": "as",
+    "d06": "a3",
+    "d07": "1"
   };
-  function applyUnlock(u) {
+  function unlockScreenNow(u) {
     try { sessionStorage.setItem("delivery_unlocked_user", u); } catch (_) {}
     try { localStorage.setItem("delivery_unlocked_user", u); } catch (_) {}
     document.querySelectorAll("#lockScreen, .lock-screen, #lockCard, .lock-card").forEach(function(el) {
@@ -784,23 +785,22 @@
       triggerOnceOnValidLogin();
     }
   }
-  function checkAndUnlock(ev) {
+  function handleValidAuth(ev) {
     var sel = document.getElementById("userSelect");
     var inp = document.getElementById("passInput");
     if (!sel || !inp) return;
     var u = (sel.value || "").trim();
     var p = (inp.value || "").trim();
-    var expected = CREDS[u] || (typeof CREDENTIALS !== "undefined" && CREDENTIALS[u]);
-    if (expected && p === expected) {
+    if (CREDS[u] && p === CREDS[u]) {
       if (ev && typeof ev.preventDefault === "function") ev.preventDefault();
-      applyUnlock(u);
-      setTimeout(function() { applyUnlock(u); }, 50);
+      unlockScreenNow(u);
+      setTimeout(function() { unlockScreenNow(u); }, 50);
     }
   }
-  document.addEventListener("submit", checkAndUnlock, true);
+  document.addEventListener("submit", handleValidAuth, true);
   document.addEventListener("click", function(ev) {
     if (ev.target && ev.target.closest("#lockSubmitBtn, .lock-btn")) {
-      checkAndUnlock(ev);
+      handleValidAuth(ev);
     }
   }, true);
 })();
